@@ -12,7 +12,13 @@ import {
   resolveConsentDecision,
   saveLocationConsent,
 } from '@/features/consent/location-consent';
-import { requestTrackingPermissions, stopTracking } from '@/services/location/tracking';
+import type { DriverRoute } from '@/features/routes/model';
+import {
+  requestTrackingPermissions,
+  startTracking,
+  stopTracking,
+} from '@/services/location/tracking';
+import { store } from '@/services/store';
 import { spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -63,8 +69,14 @@ export default function LocationConsentScreen() {
     decided.current = true;
     await saveLocationConsent(accepted);
     // Recusar (ou revogar pelo perfil) desliga na hora um rastreamento em andamento.
-    if (accepted) await requestTrackingPermissions();
-    else await stopTracking();
+    if (accepted) {
+      await requestTrackingPermissions();
+      // Aceite no meio de uma rota (pela "Minha conta"): o trajeto começa já,
+      // sem esperar o app ser reaberto.
+      const { routes } = await store.getRoutes().catch(() => ({ routes: [] as DriverRoute[] }));
+      const ativa = routes.find((route) => route.status === 'active');
+      if (ativa) await startTracking(ativa.route_id);
+    } else await stopTracking();
     resolveConsentDecision(accepted);
     if (router.canGoBack()) router.back();
   };

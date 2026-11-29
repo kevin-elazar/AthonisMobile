@@ -51,7 +51,7 @@ export default function CancelRouteScreen() {
       title: 'Cancelar esta rota?',
       message:
         abertas > 0
-          ? `${plural(abertas, 'parada em aberto volta', 'paradas em aberto voltam')} para o escritório, que poderá colocá-las em outra rota. As entregas já feitas continuam registradas.\n\nNão é possível desfazer.`
+          ? `${plural(abertas, 'parada em aberto volta', 'paradas em aberto voltam')} para o escritório, que poderá ${abertas === 1 ? 'colocá-la' : 'colocá-las'} em outra rota. As entregas já feitas continuam registradas.\n\nNão é possível desfazer.`
           : 'As entregas já feitas continuam registradas. Não é possível desfazer.',
       confirmLabel: 'Cancelar rota',
       cancelLabel: 'Voltar',

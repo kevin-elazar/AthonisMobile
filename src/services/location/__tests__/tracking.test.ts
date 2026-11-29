@@ -26,6 +26,10 @@ jest.mock('@/services/store', () => {
 });
 jest.mock('@/services/sync', () => ({ requestSync: jest.fn(async () => undefined) }));
 jest.mock('@/services/session', () => ({ ensureSessionLoaded: jest.fn() }));
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: { fetch: jest.fn(async () => ({ isConnected: true, isInternetReachable: true })) },
+}));
 jest.mock('@/features/consent/location-consent', () => ({ getLocationConsent: jest.fn() }));
 jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }));
 jest.mock('expo-location', () => ({
@@ -144,7 +148,7 @@ describe('ligar e desligar', () => {
     onLocation(leitura(-26.4));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await store.countPings()).toBe(1);
-    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000 });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: true });
 
     await stopTracking();
     expect(remove).toHaveBeenCalled();
@@ -204,7 +208,15 @@ describe('tarefa de segundo plano', () => {
     await store.setValue('tracking.routeId', '5');
     await backgroundTask({ data: { locations: [leitura(-26.4)] } });
     expect(session).toHaveBeenCalled();
-    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000 });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: true });
+  });
+
+  it('sem rede, grava e respeita a espera entre tentativas', async () => {
+    const NetInfo = jest.requireMock('@react-native-community/netinfo').default;
+    NetInfo.fetch.mockResolvedValueOnce({ isConnected: false, isInternetReachable: false });
+    await store.setValue('tracking.routeId', '5');
+    await backgroundTask({ data: { locations: [leitura(-26.4)] } });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: false });
   });
 
   it('sem sessão guardada, grava e deixa o envio para o próximo login', async () => {

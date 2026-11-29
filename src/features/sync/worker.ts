@@ -12,6 +12,12 @@ const MAX_PING_BATCHES_PER_RUN = 10;
 /** Espera antes de cada nova tentativa: 5 s, 15 s, 1 min, 5 min e, daí em diante, 15 min. */
 const BACKOFF_MS = [5_000, 15_000, 60_000, 300_000, 900_000];
 
+/** Rota encerrada no servidor: como explicar a recusa ao motorista. */
+const ESCRITORIO_ENCERROU: Partial<Record<string, string>> = {
+  completed: 'concluída',
+  cancelled: 'cancelada',
+};
+
 export function backoffMs(attempts: number): number {
   return BACKOFF_MS[Math.min(Math.max(attempts, 1), BACKOFF_MS.length) - 1];
 }
@@ -155,15 +161,29 @@ export async function runSync(deps: SyncDeps): Promise<SyncOutcome> {
         continue;
       }
 
-      await store.updateOutbox(item.id, { status: 'rejected', last_error: failure.message });
+      await store.updateOutbox(item.id, {
+        status: 'rejected',
+        last_error: failure.message.trim() || 'O servidor recusou esta ação.',
+      });
       outcome.rejected += 1;
 
       // A tela mostrava a ação como feita. Como o servidor recusou, a cópia
       // local volta a ser a do servidor — ou some, se a rota não existe mais.
       try {
         const route = await deps.fetchRoute(item.route_id);
-        if (route) await saveFromServer(route);
-        else await store.removeRoute(item.route_id);
+        if (route) {
+          await saveFromServer(route);
+          // Caso comum: o escritório concluiu ou cancelou a rota enquanto o
+          // motorista estava sem sinal. Diz isso com todas as letras.
+          const porEscritorio = ESCRITORIO_ENCERROU[route.status];
+          if (porEscritorio) {
+            await store.updateOutbox(item.id, {
+              last_error: `A rota foi ${porEscritorio} pelo escritório enquanto você estava sem sinal.`,
+            });
+          }
+        } else {
+          await store.removeRoute(item.route_id);
+        }
       } catch {
         // Sem rede para conferir agora; a próxima atualização da lista corrige.
       }

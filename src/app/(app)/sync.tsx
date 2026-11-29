@@ -36,7 +36,7 @@ function OutboxCard({ item }: { item: OutboxEntry }) {
 
       {rejected ? (
         <>
-          <Text tone="danger">{item.last_error ?? 'O servidor recusou esta ação.'}</Text>
+          <Text tone="danger">{item.last_error?.trim() || 'O servidor recusou esta ação.'}</Text>
           <Text variant="bodySm" tone="muted">
             Esta ação não foi registrada. Confira a rota e, se precisar, avise o escritório.
           </Text>

@@ -1,3 +1,4 @@
+import NetInfo from '@react-native-community/netinfo';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { getLocationConsent } from '@/features/consent/location-consent';
@@ -58,7 +59,12 @@ async function record(locations: Location.LocationObject[]): Promise<void> {
   // Envia já em segundo plano, mesmo com o app fechado: carrega a sessão se
   // o sistema acordou o app sem tela.
   if (await ensureSessionLoaded().catch(() => null)) {
-    void requestSync({ minIntervalMs: SYNC_MIN_INTERVAL_MS });
+    // Com o app fechado, ninguém escuta a volta da rede: a fila ficava na
+    // espera entre tentativas (até 15 min) e o trajeto, preso atrás dela.
+    // Se o aparelho está online, tenta já; o intervalo mínimo segura a bateria.
+    const net = await NetInfo.fetch().catch(() => null);
+    const online = net?.isConnected === true && net.isInternetReachable !== false;
+    void requestSync({ minIntervalMs: SYNC_MIN_INTERVAL_MS, ignoreBackoff: online });
   }
 }
 

@@ -277,6 +277,36 @@ describe('fila offline', () => {
       ]);
     });
 
+    it('rota concluída pelo escritório enquanto estava sem sinal: diz isso na recusa', async () => {
+      const t = setup([route(1, { status: 'active' })]);
+      await t.seed();
+      const entrega = await t.perform(action(1, 'stop_deliver', 11, 5));
+      t.server.set(1, route(1, { status: 'completed' }));
+      t.fail(entrega.id, { kind: 'reject', message: '' });
+
+      await runSync(t.deps);
+
+      expect(await t.store.listOutbox('rejected')).toEqual([
+        expect.objectContaining({
+          id: entrega.id,
+          last_error: 'A rota foi concluída pelo escritório enquanto você estava sem sinal.',
+        }),
+      ]);
+    });
+
+    it('recusa sem mensagem do servidor ganha um motivo genérico', async () => {
+      const t = setup([route(1, { status: 'active' })]);
+      await t.seed();
+      const entrega = await t.perform(action(1, 'stop_deliver', 11, 5));
+      t.fail(entrega.id, { kind: 'reject', message: ' ' });
+
+      await runSync(t.deps);
+
+      expect(await t.store.listOutbox('rejected')).toEqual([
+        expect.objectContaining({ last_error: 'O servidor recusou esta ação.' }),
+      ]);
+    });
+
     it('não tenta de novo o que foi recusado', async () => {
       const t = setup([route(1, { status: 'active' })]);
       await t.seed();

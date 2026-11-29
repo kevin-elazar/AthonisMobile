@@ -92,6 +92,18 @@ async function perform(input: RouteActionInput): Promise<DriverRoute> {
 
   validate(route, input);
 
+  // Uma rota por vez: o GPS acompanha uma rota só, e duas em andamento
+  // embaralham trajeto, horários e indicadores.
+  if (input.kind === 'route_start') {
+    const { routes } = await store.getRoutes();
+    const outra = routes.find((item) => item.route_id !== input.routeId && item.status === 'active');
+    if (outra) {
+      throw new Error(
+        `A rota #${outra.route_id} ainda está em andamento. Encerre ou cancele essa rota antes de iniciar outra.`,
+      );
+    }
+  }
+
   // A hora é a do toque; a posição, a última conhecida, sem esperar o GPS.
   const occurredAt = new Date().toISOString();
   const position = await lastKnownPosition();

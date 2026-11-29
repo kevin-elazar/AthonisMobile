@@ -66,6 +66,14 @@ describe('performRouteAction', () => {
     });
   });
 
+  it('não inicia uma segunda rota com outra em andamento', async () => {
+    await performRouteAction({ kind: 'route_start', routeId: 1 });
+    await expect(performRouteAction({ kind: 'route_start', routeId: 2 })).rejects.toThrow(
+      'A rota #1 ainda está em andamento. Encerre ou cancele essa rota antes de iniciar outra.',
+    );
+    expect((await store.getRoute(2))?.status).toBe('planned');
+  });
+
   it('rotas diferentes não esperam uma pela outra', async () => {
     await Promise.all([
       performRouteAction({ kind: 'route_start', routeId: 1 }),
