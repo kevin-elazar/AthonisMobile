@@ -24,6 +24,17 @@ export function getSession(): Session | null {
   return state.session;
 }
 
+/**
+ * Garante a sessão carregada fora das telas. Quando o Android reinicia o
+ * aplicativo só para entregar uma leitura de GPS (app fechado pelo
+ * motorista), nenhuma tela monta e `hydrateSession` não roda: sem isto o
+ * rastro ficava só no aparelho até alguém abrir o app.
+ */
+export async function ensureSessionLoaded(): Promise<Session | null> {
+  if (!state.hydrated) await hydrateSession();
+  return state.session;
+}
+
 /** Lê a sessão guardada. Chamado uma vez, ao abrir o aplicativo. */
 export async function hydrateSession(): Promise<void> {
   let session: Session | null = null;

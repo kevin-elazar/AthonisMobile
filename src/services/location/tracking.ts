@@ -4,6 +4,7 @@ import { getLocationConsent } from '@/features/consent/location-consent';
 import type { PingRow } from '@/features/sync/model';
 import { uuid } from '@/lib/uuid';
 import { store } from '@/services/store';
+import { ensureSessionLoaded } from '@/services/session';
 import { requestSync } from '@/services/sync';
 
 /**
@@ -54,7 +55,11 @@ async function record(locations: Location.LocationObject[]): Promise<void> {
   if (!routeId || locations.length === 0) return;
 
   await store.addPings(locations.map((location) => toPing(routeId, location)));
-  void requestSync({ minIntervalMs: SYNC_MIN_INTERVAL_MS });
+  // Envia já em segundo plano, mesmo com o app fechado: carrega a sessão se
+  // o sistema acordou o app sem tela.
+  if (await ensureSessionLoaded().catch(() => null)) {
+    void requestSync({ minIntervalMs: SYNC_MIN_INTERVAL_MS });
+  }
 }
 
 /**
@@ -130,7 +135,10 @@ async function hasConsent(): Promise<boolean> {
  * Sem consentimento registrado, não liga nada. Nunca lança erro: sem GPS a
  * rota continua, apenas sem trajeto medido.
  */
-export async function startTracking(routeId: number): Promise<TrackingMode> {
+export async function startTracking(
+  routeId: number,
+  options: { restart?: boolean } = {},
+): Promise<TrackingMode> {
   if (!(await hasConsent())) return 'off';
 
   await store.setValue(ROUTE_KEY, String(routeId));
@@ -139,6 +147,13 @@ export async function startTracking(routeId: number): Promise<TrackingMode> {
 
   if (granted === 'background') {
     try {
+      // Quando o processo morre, o Android restaura a tarefa sem o serviço em
+      // primeiro plano ("cannot be started while the app is in the
+      // background"): a tarefa consta como ligada, mas o GPS para assim que o
+      // app sai da tela. Com o app aberto, religar sobe o serviço de novo.
+      if (options.restart && (await backgroundRunning())) {
+        await Location.stopLocationUpdatesAsync(TASK_NAME);
+      }
       if (!(await backgroundRunning())) {
         await Location.startLocationUpdatesAsync(TASK_NAME, {
           accuracy: Location.Accuracy.High,
@@ -203,7 +218,7 @@ export async function reconcileTracking(activeRouteId: number | null): Promise<v
     }
     return;
   }
-  await startTracking(activeRouteId);
+  await startTracking(activeRouteId, { restart: true });
 }
 
 /**

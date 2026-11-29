@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { store } from '@/services/store';
+import { ensureSessionLoaded } from '@/services/session';
 import { requestSync } from '@/services/sync';
 import { getLocationConsent } from '@/features/consent/location-consent';
 import {
@@ -24,6 +25,7 @@ jest.mock('@/services/store', () => {
   return { store: new MemoryStore() };
 });
 jest.mock('@/services/sync', () => ({ requestSync: jest.fn(async () => undefined) }));
+jest.mock('@/services/session', () => ({ ensureSessionLoaded: jest.fn() }));
 jest.mock('@/features/consent/location-consent', () => ({ getLocationConsent: jest.fn() }));
 jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }));
 jest.mock('expo-location', () => ({
@@ -42,6 +44,7 @@ jest.mock('expo-location', () => ({
 
 const loc = jest.mocked(Location);
 const consent = jest.mocked(getLocationConsent);
+const session = jest.mocked(ensureSessionLoaded);
 
 // A tarefa de segundo plano é registrada ao carregar o módulo.
 const [, backgroundTask] = jest.mocked(TaskManager.defineTask).mock.calls[0] as unknown as [
@@ -72,6 +75,7 @@ const remove = jest.fn();
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  session.mockResolvedValue({ user: { id: 1 } } as never);
   await store.clear();
   started = false;
   consent.mockResolvedValue({ version: 1, accepted: true, decidedAt: '2026-11-17T08:00:00Z' });
@@ -195,6 +199,21 @@ describe('tarefa de segundo plano', () => {
     expect(await store.countPings()).toBe(0);
     expect(requestSync).not.toHaveBeenCalled();
   });
+
+  it('app fechado: carrega a sessão e envia em segundo plano', async () => {
+    await store.setValue('tracking.routeId', '5');
+    await backgroundTask({ data: { locations: [leitura(-26.4)] } });
+    expect(session).toHaveBeenCalled();
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000 });
+  });
+
+  it('sem sessão guardada, grava e deixa o envio para o próximo login', async () => {
+    session.mockResolvedValue(null);
+    await store.setValue('tracking.routeId', '5');
+    await backgroundTask({ data: { locations: [leitura(-26.4)] } });
+    expect(await store.countPings()).toBe(1);
+    expect(requestSync).not.toHaveBeenCalled();
+  });
 });
 
 describe('permissões', () => {
@@ -238,6 +257,15 @@ describe('ao abrir o aplicativo', () => {
     // Nada ligado e nada gravado: não mexe em nada.
     await reconcileTracking(null);
     expect(loc.stopLocationUpdatesAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('tarefa restaurada pelo sistema sem o serviço: religa para subir a notificação', async () => {
+    // O Android restaurou a tarefa ao recriar o processo, sem o serviço.
+    started = true;
+    await reconcileTracking(5);
+    expect(loc.stopLocationUpdatesAsync).toHaveBeenCalledTimes(1);
+    expect(loc.startLocationUpdatesAsync).toHaveBeenCalledTimes(1);
+    expect(await trackingMode()).toBe('background');
   });
 });
 
