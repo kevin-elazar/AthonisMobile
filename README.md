@@ -7,7 +7,7 @@
 > Aplicativo mobile para entregadores, extensão do sistema web Athonis de otimização de rotas.
 > **TCC — Engenharia de Software · Centro Universitário Católica de Santa Catarina · 2026**
 
-O sistema web já gerava rotas otimizadas, mas perdia o rastro depois que o caminhão saía. O aplicativo fecha esse ciclo: o motorista vê a sequência de paradas, registra cada entrega ou o motivo de não entregar — **mesmo sem sinal** — e o trajeto é registrado por GPS. O painel web compara a **rota planejada com a executada** para melhorar as próximas.
+O sistema web gera as rotas otimizadas, mas sozinho perderia o rastro depois que o caminhão sai. O aplicativo fecha esse ciclo: o motorista vê a sequência de paradas, registra cada entrega ou o motivo de não entregar — **mesmo sem sinal** — e o trajeto é registrado por GPS. O painel web compara a **rota planejada com a executada** para melhorar as próximas.
 
 **Empresa parceira:** Forte Acessórios para Móveis — Jaraguá do Sul, SC.
 

@@ -6,7 +6,7 @@ TCC de Engenharia de Software — Centro Universitário Católica de Santa Catar
 
 ## Problema
 
-A empresa já gerava rotas otimizadas, mas perdia o rastro depois que o caminhão saía: não havia registro confiável de entregas concluídas, motivo das não entregues, horário real de chegada nem trajeto percorrido. Sem esses dados, não dava para saber se a rota planejada era boa.
+A empresa planeja as entregas sem um sistema de roteirização e perde o rastro depois que o caminhão sai: não havia registro confiável de entregas concluídas, motivo das não entregues, horário real de chegada nem trajeto percorrido. Sem esses dados, não dava para saber se a rota planejada era boa.
 
 **Pergunta de pesquisa:** como um aplicativo mobile pode complementar um sistema web de otimização de rotas para ampliar a coleta de dados operacionais e a visibilidade das entregas em campo?
 
