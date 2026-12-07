@@ -1,4 +1,4 @@
-# Termo de aceite e validação do piloto
+# Termo de aceite da solução
 
 **Projeto:** Athonis — Aplicativo Mobile para Gerenciamento Operacional de Entregas
 **Trabalho de Conclusão de Curso** — Engenharia de Software, Centro Universitário Católica de Santa Catarina (2026)
@@ -9,33 +9,34 @@
 
 Declaro, como representante da empresa parceira, que:
 
-1. O sistema Athonis (painel web e aplicativo do motorista) foi utilizado em operação real da empresa no período de **____/____/2026** a **____/____/2026**, em **______** rotas de entrega.
+1. A solução Athonis (painel web e aplicativo do motorista) foi apresentada à empresa em demonstração de ponta a ponta, no ambiente de produção (https://app.athonis.seletohub.cloud), com dados de demonstração, em **____/____/2026**.
 
-2. Durante o piloto foram testadas as funcionalidades:
-   - [ ] geração de rotas otimizadas a partir dos pedidos;
-   - [ ] visualização da sequência de entregas no aplicativo e navegação até cada parada;
+2. Foram demonstradas as funcionalidades:
+   - [ ] cadastro de pedidos e geração de rotas otimizadas;
+   - [ ] sequência de entregas no aplicativo e navegação até cada parada;
    - [ ] registro de entrega e de não entrega com o motivo, inclusive sem sinal de internet;
-   - [ ] acompanhamento das rotas em andamento pelo painel;
-   - [ ] comparação entre a rota planejada e a executada e os indicadores do período.
+   - [ ] rastreamento por GPS durante a rota, também com o aplicativo fechado;
+   - [ ] acompanhamento das rotas pelo painel e comparação entre a rota planejada e a executada.
 
-3. Os motoristas participantes foram informados de que a localização é registrada somente durante as rotas em andamento, para acompanhamento e análise das entregas, conforme a política de privacidade do sistema.
+3. A solução atende aos objetivos combinados para o projeto: registrar a execução das entregas em campo e permitir comparar a rota planejada com a executada.
 
-4. A empresa está ciente de que os dados do piloto ficaram hospedados em servidor privado virtual (VPS) cedido ao projeto por terceiro com acesso administrativo à máquina, e de que pode solicitar a exclusão desses dados ao final do piloto.
+4. A empresa ainda não utiliza a solução na sua operação. O uso real, quando ocorrer, será combinado entre a empresa e o autor, e os motoristas serão informados de que a localização é registrada somente durante as rotas em andamento, conforme a política de privacidade do sistema.
 
-5. Avaliação da solução:
+5. A empresa recebeu o acesso ao painel e ao aplicativo e está ciente de que os dados ficam hospedados em servidor privado virtual (VPS) cedido ao projeto por terceiro com acesso administrativo à máquina, e de que pode solicitar a exclusão dos seus dados a qualquer momento.
+
+6. Avaliação da solução demonstrada:
 
    | Aspecto | Avaliação (1 a 5) |
    |---|---|
    | Atende à necessidade de acompanhar as entregas em campo | |
    | Facilidade de uso pelo motorista | |
    | Utilidade dos indicadores e da comparação planejado × executado | |
-   | Confiabilidade (nenhuma entrega deixou de ser registrada) | |
 
    Observações: ___________________________________________________________
 
    _________________________________________________________________________
 
-6. Autorizo a citação do nome da empresa e dos resultados agregados do piloto (sem dados pessoais de clientes ou motoristas) no artigo, no pôster e na apresentação do Demo Day.
+7. Autorizo a citação do nome da empresa no artigo, no pôster e na apresentação do Demo Day.
 
 &nbsp;
 
