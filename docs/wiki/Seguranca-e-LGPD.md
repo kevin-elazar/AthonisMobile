@@ -7,7 +7,7 @@
 | Usuário do painel | nome, e-mail, senha (hash) | acesso |
 | Cliente da empresa | nome/razão social, CPF/CNPJ, telefone, e-mail, endereço | entrega |
 | Motorista | nome, CPF, telefone, CNH (número, categoria, validade), e-mail de acesso | escala e acesso ao app |
-| Motorista (em rota) | **localização** a cada 15 s / 50 m, eventos de entrega, observações | acompanhamento e análise da execução |
+| Motorista (em rota) | **localização** a cada 5 s com o veículo em movimento, eventos de entrega, observações | acompanhamento e análise da execução |
 
 A empresa contratante é a **controladora**; o Athonis trata os dados em nome dela. Base legal: execução de contrato e legítimo interesse na gestão das entregas (LGPD, art. 7º, V e IX). A localização exige, além disso, consentimento informado no app.
 

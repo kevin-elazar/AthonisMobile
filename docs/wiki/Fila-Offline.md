@@ -12,7 +12,7 @@ Promessa do aplicativo: **nada do que o motorista registra se perde, chega dupli
 6. **Sessão expirada (401).** Renova o token (uma renovação por vez; as outras requisições aguardam) e repete.
 7. **Recusa definitiva.** Outros 4xx (ex.: rota cancelada no escritório, 409): o item vira "recusado", com a mensagem do servidor, e libera os próximos. O motorista vê na tela de sincronização.
 8. **Rastro em lotes.** Os pontos de GPS sobem em blocos de até 200, mais antigos primeiro, depois dos eventos de parada.
-9. **Gatilhos.** Novo item na fila, rede voltou (NetInfo), app voltou ao primeiro plano, leitura de GPS (no máximo uma vez por minuto) e um intervalo periódico.
+9. **Gatilhos.** Novo item na fila, rede voltou (NetInfo), app voltou ao primeiro plano, leitura de GPS (no máximo a cada 20 s) e um intervalo periódico.
 10. **Sair com pendências.** O logout avisa quantos itens não subiram e só apaga o banco local se o motorista confirmar.
 
 ## Sequência — baixa sem sinal

@@ -69,7 +69,7 @@ let enabled = true;
  * Só uma rodada acontece por vez: um pedido que chega no meio de outra fica
  * marcado e roda em seguida, para que duas rodadas nunca enviem o mesmo item
  * ao mesmo tempo. `minIntervalMs` serve à tarefa de GPS, que dispara a cada
- * leitura e não deve abrir uma conexão a cada 15 segundos.
+ * leitura e não deve abrir uma conexão a cada leitura (5 s).
  */
 export function requestSync(
   options: { minIntervalMs?: number; ignoreBackoff?: boolean } = {},

@@ -123,6 +123,9 @@ describe('ligar e desligar', () => {
     expect(loc.startLocationUpdatesAsync).toHaveBeenCalledWith(
       'athonis-route-tracking',
       expect.objectContaining({
+        // Ponto a cada 5 s com o veículo andando: com 15 s / 50 m o trajeto dava saltos.
+        timeInterval: 5_000,
+        distanceInterval: 10,
         foregroundService: expect.objectContaining({ notificationTitle: 'Rota em andamento' }),
       }),
     );
@@ -148,7 +151,7 @@ describe('ligar e desligar', () => {
     onLocation(leitura(-26.4));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await store.countPings()).toBe(1);
-    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: true });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 20_000, ignoreBackoff: true });
 
     await stopTracking();
     expect(remove).toHaveBeenCalled();
@@ -208,7 +211,7 @@ describe('tarefa de segundo plano', () => {
     await store.setValue('tracking.routeId', '5');
     await backgroundTask({ data: { locations: [leitura(-26.4)] } });
     expect(session).toHaveBeenCalled();
-    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: true });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 20_000, ignoreBackoff: true });
   });
 
   it('sem rede, grava e respeita a espera entre tentativas', async () => {
@@ -216,7 +219,7 @@ describe('tarefa de segundo plano', () => {
     NetInfo.fetch.mockResolvedValueOnce({ isConnected: false, isInternetReachable: false });
     await store.setValue('tracking.routeId', '5');
     await backgroundTask({ data: { locations: [leitura(-26.4)] } });
-    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 60_000, ignoreBackoff: false });
+    expect(requestSync).toHaveBeenCalledWith({ minIntervalMs: 20_000, ignoreBackoff: false });
   });
 
   it('sem sessão guardada, grava e deixa o envio para o próximo login', async () => {

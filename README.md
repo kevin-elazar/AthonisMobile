@@ -27,7 +27,7 @@ O sistema web gera as rotas otimizadas, mas sozinho perderia o rastro depois que
 - Chegada, entrega (com observação) e não entrega (com motivo obrigatório)
 - Cancelamento da rota com motivo; encerramento com resumo
 - **Offline first:** tudo funciona sem sinal e sincroniza depois, em ordem e sem duplicar
-- Rastro de GPS a cada 15 s ou 50 m, inclusive com a tela apagada, **só com a rota ativa**
+- Rastro de GPS a cada 5 s com o veículo em movimento, inclusive com a tela apagada, **só com a rota ativa**
 - Consentimento de localização antes do pedido do sistema e seção de privacidade (LGPD)
 
 **Painel web e API** (repositórios [athonis-front-end](https://github.com/kevin-elazar/athonis-front-end) e [AthonisBackend](https://github.com/kevin-elazar/AthonisBackend))

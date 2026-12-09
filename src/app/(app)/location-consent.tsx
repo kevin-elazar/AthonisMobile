@@ -26,7 +26,7 @@ const ITENS: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string
   {
     icon: 'navigate-outline',
     title: 'O que é registrado',
-    text: 'Sua posição (latitude, longitude, precisão e velocidade) a cada 15 segundos ou 50 metros.',
+    text: 'Sua posição (latitude, longitude, precisão e velocidade) a cada 5 segundos, enquanto o veículo se desloca.',
   },
   {
     icon: 'time-outline',

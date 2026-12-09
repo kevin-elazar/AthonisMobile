@@ -23,12 +23,22 @@ import { requestSync } from '@/services/sync';
 const TASK_NAME = 'athonis-route-tracking';
 const ROUTE_KEY = 'tracking.routeId';
 
-/** Uma leitura a cada 15 s ou 50 m, o que vier primeiro. */
-const TIME_INTERVAL_MS = 15_000;
-const DISTANCE_INTERVAL_M = 50;
+/**
+ * Uma leitura a cada 5 s, desde que o veículo tenha andado 10 m.
+ *
+ * No Android as duas condições valem juntas: com 15 s e 50 m, a 60 km/h, os
+ * pontos ficavam 250 m distantes e o trajeto no mapa cortava quarteirões.
+ * Parado, o filtro de distância segura as leituras repetidas.
+ */
+export const TIME_INTERVAL_MS = 5_000;
+export const DISTANCE_INTERVAL_M = 10;
 
-/** A tarefa de GPS pede sincronização a cada leitura; o envio em si acontece no máximo uma vez por minuto. */
-const SYNC_MIN_INTERVAL_MS = 60_000;
+/**
+ * A tarefa de GPS pede sincronização a cada leitura; o envio em si acontece
+ * no máximo a cada 20 s, para o painel acompanhar quase ao vivo sem abrir
+ * uma conexão a cada leitura.
+ */
+export const SYNC_MIN_INTERVAL_MS = 20_000;
 
 export type TrackingMode =
   /** Serviço em segundo plano: continua com a tela apagada. */

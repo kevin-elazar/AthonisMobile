@@ -14,7 +14,7 @@ Derivados dos objetivos específicos (OE) do artigo (PAC 7) e refinados durante 
 | RF06 | Cada registro guarda data e hora do aparelho no momento do toque e a posição, quando disponível | OE2 | `route_event.occurred_at`, `latitude`, `longitude` |
 | RF07 | O motorista encerra a rota; paradas sem baixa impedem o encerramento | OE2 | `POST /driver/routes/:id/finish` |
 | RF08 | O motorista cancela a rota com motivo; as paradas abertas voltam para planejamento | OE2 | `POST /driver/routes/:id/cancel`, `route_returned_stop` |
-| RF09 | Com a rota em andamento, o aplicativo registra o trajeto (a cada 15 s ou 50 m), inclusive com a tela apagada | OE3 | `src/services/location/tracking.ts`, `POST /driver/routes/:id/locations` |
+| RF09 | Com a rota em andamento, o aplicativo registra o trajeto (a cada 5 s, com o veículo em movimento), inclusive com a tela apagada | OE3 | `src/services/location/tracking.ts`, `POST /driver/routes/:id/locations` |
 | RF10 | Antes de pedir a permissão de localização, o aplicativo explica a coleta e registra o consentimento | OE3 | `src/app/(app)/location-consent.tsx` |
 | RF11 | Todas as ações funcionam sem sinal e são enviadas quando a conexão volta, na ordem e sem duplicar | OE2/OE3 | `src/features/sync/worker.ts` ([[Fila Offline|Fila-Offline]]) |
 | RF12 | Ao encerrar a rota, o sistema calcula planejado × executado: distância, duração, paradas fora de ordem, atraso, tempo de atendimento e tempo ocioso | OE4 | `route-metrics.calculator.ts`, `route_execution_metrics` |
