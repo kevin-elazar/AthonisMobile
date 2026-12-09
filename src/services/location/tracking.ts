@@ -65,7 +65,26 @@ async function record(locations: Location.LocationObject[]): Promise<void> {
   const routeId = Number(await store.getValue(ROUTE_KEY));
   if (!routeId || locations.length === 0) return;
 
-  await store.addPings(locations.map((location) => toPing(routeId, location)));
+  const pings = locations.map((location) => toPing(routeId, location));
+  await store.addPings(pings);
+
+  // Chegada automática e lembrete de baixa. Importado na hora: o módulo de
+  // ações usa este, e um import no topo fecharia um ciclo.
+  try {
+    const { handleLocations } = await import('@/features/routes/auto-arrival');
+    await handleLocations(
+      routeId,
+      pings.map((ping) => ({
+        latitude: ping.latitude,
+        longitude: ping.longitude,
+        accuracy_m: ping.accuracy_m,
+        at: ping.recorded_at,
+      })),
+    );
+  } catch {
+    // A detecção nunca derruba o registro do trajeto.
+  }
+
   // Envia já em segundo plano, mesmo com o app fechado: carrega a sessão se
   // o sistema acordou o app sem tela.
   if (await ensureSessionLoaded().catch(() => null)) {

@@ -14,7 +14,13 @@ import { MIN_TOUCH, radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 export default function OccurrenceScreen() {
-  const params = useLocalSearchParams<{ routeId: string; orderId: string; notes?: string }>();
+  const params = useLocalSearchParams<{
+    routeId: string;
+    orderId: string;
+    notes?: string;
+    /** Hora em que o GPS viu o entregador sair do endereço: vira a hora da ocorrência. */
+    departedAt?: string;
+  }>();
   const routeId = Number(params.routeId);
   const orderId = Number(params.orderId);
   const router = useRouter();
@@ -42,6 +48,7 @@ export default function OccurrenceScreen() {
         orderId,
         occurrenceType: type,
         notes,
+        ...(params.departedAt ? { occurredAt: params.departedAt, source: 'suggested' as const } : {}),
       });
       // Volta para a rota: a tela da parada, logo abaixo, já não tem ação a oferecer.
       router.dismissTo({ pathname: '/route/[id]', params: { id: routeId } });

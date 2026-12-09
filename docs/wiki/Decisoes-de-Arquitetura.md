@@ -65,3 +65,13 @@ Formato curto: contexto, decisão, consequências. As decisões que mudaram em r
 **Contexto.** O painel guardava o token no navegador.
 **Decisão.** As chamadas à API passam por Server Actions do Next.js; o token fica num cookie httpOnly e nunca chega ao JavaScript da página.
 **Consequências.** Um XSS não consegue ler o token. O proxy do Next faz a checagem otimista de sessão; a verificação real continua na API.
+
+## ADR-11 — Chegada automática e baixa sugerida pelo GPS
+
+**Contexto.** O motorista esquece de tocar "Cheguei" ou de dar baixa na hora; os horários ficavam errados ou vazios, e nem a empresa nem ele tinham como provar quando a entrega aconteceu.
+**Decisão.** Com o rastro que já é coletado durante a rota (nenhum dado novo):
+- **No app:** ficou 1 min a até 60 m do endereço sem "Cheguei" → a chegada é registrada sozinha, com a hora em que entrou no raio (origem `auto`), e uma notificação local confirma. Saiu além de 100 m sem baixa → notificação pede a baixa, e a tela da parada usa a hora da saída (origem `suggested`). **A entrega nunca é registrada sozinha:** só o motorista sabe se entregou.
+- **Na API:** a comparação detecta, pelo rastro, a chegada e a saída de cada parada (`detectStopVisits`), usa a chegada detectada quando não houve toque e guarda a origem de cada evento (`route_event.source`).
+- **No painel:** cada parada mostra o que foi automático, sugerido ou só detectado, e a permanência no endereço segundo o GPS.
+**Alternativas.** Geofence do sistema (`startGeofencingAsync`): mais um serviço em segundo plano, quando a tarefa de GPS da rota já recebe cada leitura. Registrar a entrega sozinha: descartado, porque inventaria um resultado.
+**Consequências.** Horários confiáveis mesmo com esquecimento, e a origem visível evita confundir automático com toque. Os raios (60 m/100 m, 1 min) são os mesmos no app e na API.

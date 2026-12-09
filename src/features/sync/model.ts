@@ -36,6 +36,11 @@ export interface OutboxPayload {
   occurrence_type?: OccurrenceType;
   /** Motivo do cancelamento da rota. */
   reason?: string;
+  /**
+   * Ausente = toque do entregador. "auto": chegada registrada pelo GPS;
+   * "suggested": baixa com a hora de saída sugerida pelo aplicativo.
+   */
+  source?: 'auto' | 'suggested';
 }
 
 export interface OutboxItem {

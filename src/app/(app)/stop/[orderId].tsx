@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StopStatusBadge } from '@/components/domain/status-badges';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Notice } from '@/components/ui/notice';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
+import { departureSuggestion, isAutoArrival } from '@/features/routes/auto-arrival-store';
 import { useRoute, useRouteAction } from '@/features/routes/hooks';
 import {
   isFinalStop,
@@ -60,6 +61,26 @@ export default function StopScreen() {
 
   const stop = route?.stops.find((item) => item.order_id === orderId);
 
+  // O que o GPS percebeu nesta parada: chegada registrada sozinha e a hora em
+  // que ele saiu sem dar baixa (vira a hora da baixa, se ele confirmar).
+  const [departedAt, setDepartedAt] = useState<string | null>(null);
+  const [autoArrived, setAutoArrived] = useState(false);
+  const arrivedAt = stop?.arrived_at ?? null;
+  const stopStatus = stop?.status;
+  useEffect(() => {
+    let ativo = true;
+    void Promise.all([departureSuggestion(routeId, orderId), isAutoArrival(routeId, orderId)]).then(
+      ([saida, auto]) => {
+        if (!ativo) return;
+        setDepartedAt(saida);
+        setAutoArrived(auto);
+      },
+    );
+    return () => {
+      ativo = false;
+    };
+  }, [routeId, orderId, arrivedAt, stopStatus]);
+
   if (isPending) {
     return (
       <Screen>
@@ -88,7 +109,11 @@ export default function StopScreen() {
   const run = async (kind: 'stop_arrive' | 'stop_deliver') => {
     setFailure(null);
     try {
-      await action.mutateAsync({ kind, routeId, orderId, notes });
+      const sugerida =
+        kind === 'stop_deliver' && departedAt
+          ? { occurredAt: departedAt, source: 'suggested' as const }
+          : {};
+      await action.mutateAsync({ kind, routeId, orderId, notes, ...sugerida });
       if (kind === 'stop_deliver') router.back();
     } catch (error) {
       setFailure(errorMessage(error));
@@ -120,7 +145,10 @@ export default function StopScreen() {
         icon="alert-circle-outline"
         variant="secondary"
         onPress={() =>
-          router.push({ pathname: '/occurrence', params: { routeId, orderId, notes } })
+          router.push({
+            pathname: '/occurrence',
+            params: { routeId, orderId, notes, ...(departedAt ? { departedAt } : {}) },
+          })
         }
         disabled={action.isPending}
         testID="stop-fail"
@@ -214,8 +242,19 @@ export default function StopScreen() {
 
       {canAct ? (
         <>
+          {departedAt ? (
+            <View testID="stop-departed">
+              <Notice tone="warning">
+                {`O GPS registrou sua saída deste endereço às ${formatTime(departedAt)}, sem baixa. Registre a entrega ou a ocorrência: vale a hora da saída.`}
+              </Notice>
+            </View>
+          ) : null}
           {stop.arrived_at ? (
-            <Notice tone="success">{`Chegada registrada às ${formatTime(stop.arrived_at)}.`}</Notice>
+            <Notice tone="success">
+              {autoArrived
+                ? `Chegada registrada pelo GPS às ${formatTime(stop.arrived_at)}.`
+                : `Chegada registrada às ${formatTime(stop.arrived_at)}.`}
+            </Notice>
           ) : (
             <Button
               label="Cheguei ao local"

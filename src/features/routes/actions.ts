@@ -3,7 +3,9 @@ import type { NewOutboxItem, OutboxKind, OutboxPayload } from '@/features/sync/m
 import { uuid } from '@/lib/uuid';
 import { lastKnownPosition, startTracking, stopTracking } from '@/services/location/tracking';
 import { store } from '@/services/store';
+import { requestNotificationPermission } from '@/services/notifications';
 import { refreshSyncCounts, requestSync } from '@/services/sync';
+import { clearDeparture, clearRouteDetection } from './auto-arrival-store';
 import { isFinalStop, type DriverRoute, type OccurrenceType } from './model';
 
 export interface RouteActionInput {
@@ -14,6 +16,12 @@ export interface RouteActionInput {
   occurrenceType?: OccurrenceType;
   /** Obrigatório no cancelamento da rota. */
   reason?: string;
+  /** Hora do fato, quando não é a do toque: chegada detectada pelo GPS ou saída sugerida. */
+  occurredAt?: string;
+  /** Ausente = toque do entregador. */
+  source?: 'auto' | 'suggested';
+  /** Posição da leitura que detectou a chegada, no lugar da última conhecida. */
+  position?: { latitude: number; longitude: number; accuracy_m?: number };
 }
 
 /**
@@ -104,9 +112,10 @@ async function perform(input: RouteActionInput): Promise<DriverRoute> {
     }
   }
 
-  // A hora é a do toque; a posição, a última conhecida, sem esperar o GPS.
-  const occurredAt = new Date().toISOString();
-  const position = await lastKnownPosition();
+  // A hora é a do toque (ou a detectada/sugerida); a posição, a última
+  // conhecida, sem esperar o GPS.
+  const occurredAt = input.occurredAt ?? new Date().toISOString();
+  const position = input.position ?? (await lastKnownPosition());
 
   const payload: OutboxPayload = {
     occurred_at: occurredAt,
@@ -114,6 +123,7 @@ async function perform(input: RouteActionInput): Promise<DriverRoute> {
     ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
     ...(input.kind === 'stop_fail' ? { occurrence_type: input.occurrenceType } : {}),
     ...(input.kind === 'route_cancel' ? { reason: input.reason?.trim() } : {}),
+    ...(input.source ? { source: input.source } : {}),
   };
 
   const item: NewOutboxItem = {
@@ -127,8 +137,18 @@ async function perform(input: RouteActionInput): Promise<DriverRoute> {
   const updated = applyAction(route, item);
   await store.enqueue(item, updated);
 
-  if (input.kind === 'route_start') await startTracking(input.routeId);
-  if (input.kind === 'route_finish' || input.kind === 'route_cancel') await stopTracking();
+  if (input.kind === 'route_start') {
+    await startTracking(input.routeId);
+    // Com a tela na mão: é agora que o Android deixa pedir a permissão.
+    void requestNotificationPermission();
+  }
+  if (input.kind === 'route_finish' || input.kind === 'route_cancel') {
+    await stopTracking();
+    await clearRouteDetection(input.routeId);
+  }
+  if ((input.kind === 'stop_deliver' || input.kind === 'stop_fail') && input.orderId) {
+    await clearDeparture(input.routeId, input.orderId);
+  }
 
   await refreshSyncCounts();
   void requestSync();
